@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="/assets/css/main.css">
   <script type="module" src="/assets/js/main.js"></script>
   
+  <link rel="stylesheet" href="/assets/css/homelab.css">
+  
   <style>/* Old/new look switch, shared by the new site (inlined in page.njk) and the
    classic snapshot (/classic/look-switch.css). Plain values, no site tokens,
    so it renders the same on top of either design. */
@@ -150,6 +152,7 @@
       
       <main id="content">
         
+
 <section class="card "><div class="frame"><div class="panel"><h2 class="label">Real-time Status</h2>
   <iframe class="embed" src="https://status.dericilab.live/status/lab" title="Homelab live status" height="400" loading="lazy"></iframe>
 </div></div></section>
@@ -165,97 +168,208 @@
     After I got it up and running, I realized that instead of having one PC that does everything, I can have many
     different computers to work with simultaneously. Now I have many machines that I use daily.
   </p>
+  <p>
+    These days the lab also has an adjutant: an AI operations agent (Claude Code) that runs it day to day. I tell
+    it what I want in plain language. It inspects, plans and does the work, but every change is agreed with me
+    first and written down.
+  </p>
 
   <h3>Compute</h3>
   <p>
-    My compute node is a Proxmox node running on a
-    Dell PowerEdge R630,
-    40 cores, 192&nbsp;GB RAM. Here’s a quick breakdown:
+    My compute node, <em>pxcompute</em>, is a Proxmox node running on a Dell XC630 (a PowerEdge R630 underneath),
+    with two Xeon E5-2695 v4 CPUs and 192&nbsp;GB RAM. Here’s what runs on it:
   </p>
-  <div class="media">
-    <a class="thumb" href="/img/OfO8B1f6Bj-221.webp" data-lightbox="proxmox" data-title="Proxmox Compute Node">
-      <img src="/img/OfO8B1f6Bj-221.webp" alt="Proxmox Compute Node" sizes="(max-width: 600px) 240px, 200px" loading="lazy" decoding="async" width="221" height="375">
-    </a>
-    <ul>
-      <li>My main terminal (physical PC). I don’t compute on this; it’s my interface to everything else.</li>
-      <li><em>Lithium</em>: main work hub (Linux VM, 24 cores, 128&nbsp;GB RAM).</li>
-      <li><em>Platinum</em>: research hub (Linux VM, 24 cores, 64&nbsp;GB RAM).</li>
-      <li><em>Plutonium</em>: Kubernetes controller (Linux VM, 8 cores, 16&nbsp;GB RAM).</li>
-      <li>10 worker nodes (Linux VMs, each 8 cores, 16&nbsp;GB RAM).</li>
-      <li>Laptop: Dell XPS 13, Intel i7, 32&nbsp;GB RAM.</li>
-    </ul>
+  <div class="media lab-media">
+    <figure class="pve">
+      <figcaption><b>pxcompute</b><span>Proxmox VE</span></figcaption>
+      <ul>
+        <li><b>chlorine</b><span>Nextcloud</span></li>
+        <li><b>platinum</b><span>development</span></li>
+      </ul>
+    </figure>
+    <div>
+      <p>
+        <em>chlorine</em> runs <a href="https://nextcloud.com/">Nextcloud</a> for the family: document backups,
+        instant camera uploads, shared files, and so on. Its data lives on the NAS.
+      </p>
+      <p><em>platinum</em> is my development and research machine.</p>
+      <p>
+        My desktop, <em>carbon</em>, is my main terminal. I don’t compute on it; it’s my interface to everything
+        else.
+      </p>
+    </div>
   </div>
 
   <h3>Infra</h3>
   <p>
-    My infrastructure node is another Proxmox box running on a
-    Dell PowerEdge R720,
-    24 cores, 128&nbsp;GB RAM. Here’s the setup:
+    My infrastructure node, <em>dericilab</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
+    Xeon E5-2697 v2 CPUs and 128&nbsp;GB RAM. Its front bays hold eight 4&nbsp;TB SAS disks for the NAS. Here’s
+    the setup:
   </p>
-  <div class="media">
-    <a class="thumb" href="/img/Lwh2z9x3S7-254.webp" data-lightbox="proxmox" data-title="Proxmox Infra Node">
-      <img src="/img/Lwh2z9x3S7-254.webp" alt="Proxmox Infra Node" sizes="(max-width: 600px) 240px, 200px" loading="lazy" decoding="async" width="254" height="241">
-    </a>
-    <ul>
-      <li>
-        <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a> with a
-        <a href="https://nextcloud.com/">Nextcloud</a> plugin for daily data handling (document backups,
-        instant camera uploads, etc.). VM backups go here as well.
-      </li>
-      <li>
-        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, caching DNS
-        for responsiveness and blocking ads across the network.
-      </li>
-      <li>
-        Firewall: <a href="https://opnsense.org/">OPNsense</a> (moving to dedicated hardware soon).
-      </li>
-      <li>
-        <em>silicon</em> and <em>nitrogen</em> serve as reverse proxies with
-        <a href="https://traefik.io/traefik/">Traefik</a>. <em>nitrogen</em> handles public traffic;
-        <em>silicon</em> handles internal routing. Both use <a href="https://www.portainer.io/">Portainer</a>
-        to manage Docker images and host small services such as
-        <a href="https://github.com/sethcottle/littlelink">LittleLink</a> (for
-        <a href="https://dericilab.live">dericilab.live</a>) and
-        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a> for monitoring—which powers the
-        live status above.
-      </li>
-    </ul>
+  <div class="media lab-media">
+    <figure class="pve">
+      <figcaption><b>dericilab</b><span>Proxmox VE</span></figcaption>
+      <ul>
+        <li><b>titanium</b><span>NAS</span></li>
+        <li><b>potassium</b><span>DNS</span></li>
+        <li><b>argon</b><span>edge proxy</span></li>
+        <li><b>copper</b><span>apps</span></li>
+        <li><b>neon</b><span>media</span></li>
+      </ul>
+    </figure>
+    <div>
+      <p>
+        <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
+        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every night, Nextcloud makes an
+        encrypted, deduplicated backup here with BorgBackup, and a copy goes off-site to Amazon S3 Glacier Deep
+        Archive, versioned and write-protected.
+      </p>
+      <p>
+        Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
+        <em>helium</em>, a Raspberry Pi 3B. If one goes down, the other takes over in seconds. Both resolve names
+        themselves with Unbound, so there’s no third-party DNS provider in the middle.
+      </p>
+      <p>
+        <em>argon</em> is the edge: a <a href="https://traefik.io/traefik/">Traefik</a> reverse proxy, alone in
+        the DMZ. It’s the only thing the internet can reach.
+      </p>
+      <p>
+        <em>copper</em> hosts small services in Docker, such as
+        <a href="https://github.com/sethcottle/littlelink">LittleLink</a> and
+        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks every host and
+        service, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
+        with it, too.
+      </p>
+      <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>
+    </div>
   </div>
   <p>
-    External DNS is handled by <a href="https://www.cloudflare.com/">Cloudflare</a> and SSL certificates
-    are provided by <a href="https://letsencrypt.org/">Let’s Encrypt</a>, distributed by the Traefik
-    instances on <em>nitrogen</em> and <em>silicon</em>. All services under <strong>dericilab.live</strong> are properly
-    SSL-certified.
+    External DNS is handled by <a href="https://www.cloudflare.com/">Cloudflare</a>, and <em>dnscibasi</em>, another
+    Raspberry Pi, keeps it up to date when our public IP changes. SSL certificates come from
+    <a href="https://letsencrypt.org/">Let’s Encrypt</a> through Traefik. Home-only services refuse requests from
+    outside, and admin pages are never published; they work only at home or over the VPN.
   </p>
   <p>Here’s the logical layout of the services:</p>
-  <a class="figure" href="/img/LTMPA8TI29-2000.webp" data-lightbox="homelab" data-title="Homelab Services">
-    <img src="/img/LTMPA8TI29-804.webp" width="804" height="248" sizes="(max-width: 880px) calc(100vw - 72px), 804px" alt="Homelab Services Diagram" loading="lazy" decoding="async" srcset="/img/LTMPA8TI29-804.webp 804w, /img/LTMPA8TI29-1608.webp 1608w">
-  </a>
+  <figure class="lab-map">
+  <svg class="lab-map-wide" viewBox="0 0 760 368" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+    <defs>
+  <marker id="lmw-a" class="ah" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
+  <marker id="lmw-ai" class="ah in" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
+  <filter id="lmw-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+</defs>
+    <g class="zone"><path class="zb" d="M162 62H290V154L278 166H150V74Z"></path><text class="zl" x="164" y="81">DMZ</text></g>
+    <g class="zone"><path class="zb" d="M332 24H500V240L488 252H320V36Z"></path><text class="zl" x="334" y="43">SERVERS</text></g>
+    <g class="zone"><path class="zb" d="M542 24H760V122L748 134H530V36Z"></path><text class="zl" x="544" y="43">STORAGE</text></g>
+    <g class="zone"><path class="zb" d="M162 276H500V354L488 366H150V288Z"></path><text class="zl" x="164" y="295">CORE</text></g>
 
+    <g class="edge in"><path class="e" d="M120 122H162" marker-end="url(#lmw-ai)"></path><path class="pk" d="M120 122H162" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M278 122H299Q305 122 305 116V89Q305 83 311 83H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 122H299Q305 122 305 116V89Q305 83 311 83H332" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M278 122H299Q305 122 305 128V139Q305 145 311 145H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 122H299Q305 122 305 128V139Q305 145 311 145H332" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M488 83H542" marker-end="url(#lmw-a)"></path><path class="pk" d="M488 83H542" pathLength="100"></path></g>
+    <g class="edge backup"><path class="e" d="M645 108V182" marker-end="url(#lmw-a)"></path><path class="pk" d="M645 108V182" pathLength="100"></path></g>
+    <path class="pair" d="M302 329H348"></path>
+    <text class="el" x="515" y="75">NFS</text>
+    <text class="el end" x="636" y="160">nightly, off-site</text>
+
+    <g class="node ext"><path class="nb" d="M7 97H120V140L113 147H0V104Z"></path><text class="n" x="60" y="119">Internet</text><text class="r" x="60" y="136">Cloudflare DNS</text>
+</g>
+    <g class="node dmz"><path class="halo" filter="url(#lmw-soft)" d="M169 97H278V140L271 147H162V104Z"></path><path class="nb" d="M169 97H278V140L271 147H162V104Z"></path><text class="n" x="220" y="119">argon</text><text class="r" x="220" y="136">Traefik</text>
+</g>
+    <g class="node "><path class="nb" d="M339 58H488V101L481 108H332V65Z"></path><text class="n" x="410" y="80">chlorine</text><text class="r" x="410" y="97">Nextcloud</text>
+</g>
+    <g class="node "><path class="nb" d="M339 120H488V163L481 170H332V127Z"></path><text class="n" x="410" y="142">copper</text><text class="r" x="410" y="159">apps · Uptime Kuma</text>
+</g>
+    <g class="node "><path class="nb" d="M339 182H488V225L481 232H332V189Z"></path><text class="n" x="410" y="204">neon</text><text class="r" x="410" y="221">Plex</text>
+</g>
+    <g class="node "><path class="nb" d="M549 58H748V101L741 108H542V65Z"></path><text class="n" x="645" y="80">titanium</text><text class="r" x="645" y="97">TrueNAS · ZFS</text>
+</g>
+    <g class="node ext"><path class="nb" d="M549 182H748V225L741 232H542V189Z"></path><text class="n" x="645" y="204">Amazon S3</text><text class="r" x="645" y="221">Glacier Deep Archive</text>
+</g>
+    <g class="node "><path class="nb" d="M169 304H302V347L295 354H162V311Z"></path><text class="n" x="232" y="326">potassium</text><text class="r" x="232" y="343">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M355 304H488V347L481 354H348V311Z"></path><text class="n" x="418" y="326">helium</text><text class="r" x="418" y="343">Pi-hole · Unbound</text>
+</g>
+  </svg>
+
+  <svg class="lab-map-tall" viewBox="0 0 320 572" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+    <defs>
+  <marker id="lmt-a" class="ah" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
+  <marker id="lmt-ai" class="ah in" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
+  <filter id="lmt-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+</defs>
+    <g class="zone"><path class="zb" d="M52 68H280V156L268 168H40V80Z"></path><text class="zl" x="54" y="87">DMZ</text></g>
+    <g class="zone"><path class="zb" d="M12 196H320V346L308 358H0V208Z"></path><text class="zl" x="14" y="215">SERVERS</text></g>
+    <g class="zone"><path class="zb" d="M12 386H164V466L152 478H0V398Z"></path><text class="zl" x="14" y="405">STORAGE</text></g>
+    <g class="zone"><path class="zb" d="M192 386H320V540L308 552H180V398Z"></path><text class="zl" x="194" y="405">CORE</text></g>
+
+    <g class="edge in"><path class="e" d="M160 50V97" marker-end="url(#lmt-ai)"></path><path class="pk" d="M160 50V97" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M160 147V176Q160 182 154 182H88Q82 182 82 188V228" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 147V176Q160 182 154 182H88Q82 182 82 188V228" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M160 147V176Q160 182 166 182H232Q238 182 238 188V228" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 147V176Q160 182 166 182H232Q238 182 238 188V228" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M82 278V414" marker-end="url(#lmt-a)"></path><path class="pk" d="M82 278V414" pathLength="100"></path></g>
+    <g class="edge backup"><path class="e" d="M82 464V520" marker-end="url(#lmt-a)"></path><path class="pk" d="M82 464V520" pathLength="100"></path></g>
+    <path class="pair" d="M250 464V486"></path>
+    <text class="el start" x="90" y="376">NFS</text>
+    <text class="el start" x="90" y="503">nightly</text>
+
+    <g class="node ext"><path class="nb" d="M87 0H240V43L233 50H80V7Z"></path><text class="n" x="160" y="22">Internet</text><text class="r" x="160" y="39">Cloudflare DNS</text>
+</g>
+    <g class="node dmz"><path class="halo" filter="url(#lmt-soft)" d="M97 97H230V140L223 147H90V104Z"></path><path class="nb" d="M97 97H230V140L223 147H90V104Z"></path><text class="n" x="160" y="119">argon</text><text class="r" x="160" y="136">Traefik</text>
+</g>
+    <g class="node "><path class="nb" d="M19 228H152V271L145 278H12V235Z"></path><text class="n" x="82" y="250">chlorine</text><text class="r" x="82" y="267">Nextcloud</text>
+</g>
+    <g class="node "><path class="nb" d="M175 228H308V271L301 278H168V235Z"></path><text class="n" x="238" y="250">copper</text><text class="r" x="238" y="267">apps · Uptime Kuma</text>
+</g>
+    <g class="node "><path class="nb" d="M175 292H308V335L301 342H168V299Z"></path><text class="n" x="238" y="314">neon</text><text class="r" x="238" y="331">Plex</text>
+</g>
+    <g class="node "><path class="nb" d="M19 414H152V457L145 464H12V421Z"></path><text class="n" x="82" y="436">titanium</text><text class="r" x="82" y="453">TrueNAS · ZFS</text>
+</g>
+    <g class="node ext"><path class="nb" d="M19 520H152V563L145 570H12V527Z"></path><text class="n" x="82" y="542">Amazon S3</text><text class="r" x="82" y="559">Glacier Deep Archive</text>
+</g>
+    <g class="node "><path class="nb" d="M199 414H308V457L301 464H192V421Z"></path><text class="n" x="250" y="436">potassium</text><text class="r" x="250" y="453">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M199 486H308V529L301 536H192V493Z"></path><text class="n" x="250" y="508">helium</text><text class="r" x="250" y="525">Pi-hole · Unbound</text>
+</g>
+  </svg>
+
+  <figcaption>Each dashed box is a firewall zone. Arrows show where requests and data go. The two DNS resolvers in Core back each other up.</figcaption>
+</figure>
+
+
+  <h3>Network</h3>
   <p>
-    I recently upgraded the network with <a href="https://ui.com/us">Ubiquiti UniFi</a> gear. I set up a
+    The network runs on <a href="https://ui.com/us">Ubiquiti UniFi</a> gear. A
     <a href="https://store.ui.com/us/en/pro/collections/unifi-dream-machine/products/udm-se?variant=UDM-SE">Dream Machine SE</a>
-    as the primary router and put the Google Fiber 2.5&nbsp;Gbit router into passthrough mode. I also added a Layer-3
+    is the router and firewall, with a Layer-3
     <a href="https://store.ui.com/us/en/pro/collections/unifi-switching-pro-max/products/usw-pro-max-24-poe?variant=USW-Pro-Max-24-PoE">Pro Max 24 PoE</a>
-    switch to create VLANs (isolating IoT devices, cameras, etc.). The smart
+    switch and U6 Lite and U6 Mesh access points. The smart
     <a href="https://store.ui.com/us/en/pro/collections/unifi-power-tech-power-distribution/products/usp-pdu-pro?variant=USP-PDU-Pro">Power Distribution Pro</a>
-    automatically power-cycles designated devices (router, modem, etc.) on outages or instability, so I don’t wake up to a catastrophe.
+    automatically power-cycles designated devices (router, modem, etc.) on outages or instability, so I don’t wake
+    up to a catastrophe.
   </p>
   <p>
-    Future plans: a dedicated hardware firewall, more compute for clustering, better power management (larger UPS),
-    maybe a separate NAS server, and improved cooling (likely a split AC).
+    The network is split into nine zones. The firewall blocks traffic between them by default, and opens only the
+    paths each zone needs:
   </p>
+  <dl class="zones">
+    <div><dt>Core</dt><dd>Network gear, hypervisors, DNS.</dd></div>
+    <div><dt>Servers</dt><dd>Nextcloud, Plex, small apps.</dd></div>
+    <div><dt>Storage</dt><dd>The NAS, alone.</dd></div>
+    <div class="dmz"><dt>DMZ</dt><dd>The only internet-facing zone.</dd></div>
+    <div><dt>Trusted</dt><dd>Our laptops and phones.</dd></div>
+    <div><dt>VPN</dt><dd>Our devices, away from home.</dd></div>
+    <div><dt>IoT</dt><dd>Smart-home devices, kept apart.</dd></div>
+    <div><dt>Cameras</dt><dd>No internet access at all.</dd></div>
+    <div><dt>Guest</dt><dd>Guest Wi-Fi, fully isolated.</dd></div>
+  </dl>
 </div></div></section>
 
 <section class="card prose"><div class="frame"><div class="panel"><h2 class="label">Physical Stuff</h2>
   <p>
-    For the physical infrastructure I have a
-    Sysracks 32U rack,
-    a couple of Raspberry Pis (one periodically updates Cloudflare for DDNS), and an
-    APC UPS to keep
-    things alive long enough to shut down gracefully during power outages. I also power the modem and router via
-    the UPS to keep the internet up as long as possible—which helps since my wife and I both work remotely. Our
-    local setups are also on small UPS units to keep the power clean.
+    For the physical infrastructure I have a Sysracks 32U rack, a couple of Raspberry Pis (<em>helium</em> is the
+    backup DNS, and <em>dnscibasi</em> keeps Cloudflare up to date), and an APC BX1500M UPS to keep things alive
+    long enough to shut down gracefully during power outages. I also power the modem and router via the UPS to keep
+    the internet up as long as possible—which helps since my wife and I both work remotely. Our local setups are
+    also on small UPS units to keep the power clean.
   </p>
 </div></div></section>
 
