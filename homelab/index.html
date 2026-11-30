@@ -185,6 +185,7 @@
       <ul>
         <li><b>chlorine</b><span>Nextcloud</span></li>
         <li><b>platinum</b><span>development</span></li>
+        <li><b>gallium</b><span>home automation</span></li>
       </ul>
     </figure>
     <div>
@@ -192,7 +193,8 @@
         <em>chlorine</em> runs <a href="https://nextcloud.com/">Nextcloud</a> for the family: document backups,
         instant camera uploads, shared files, and so on. Its data lives on the NAS.
       </p>
-      <p><em>platinum</em> is my development and research machine.</p>
+      <p><em>platinum</em> is my development and research machine. The lab’s AI agent lives here, too.</p>
+      <p><em>gallium</em> runs <a href="https://www.home-assistant.io/">Home Assistant</a> for home automation.</p>
       <p>
         My desktop, <em>carbon</em>, is my main terminal. I don’t compute on it; it’s my interface to everything
         else.
@@ -202,13 +204,13 @@
 
   <h3>Infra</h3>
   <p>
-    My infrastructure node, <em>dericilab</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
+    My infrastructure node, <em>pxinfra</em>, is another Proxmox box, running on a Dell PowerEdge R720 with two
     Xeon E5-2697 v2 CPUs and 128&nbsp;GB RAM. Its front bays hold eight 4&nbsp;TB SAS disks for the NAS. Here’s
     the setup:
   </p>
   <div class="media lab-media">
     <figure class="pve">
-      <figcaption><b>dericilab</b><span>Proxmox VE</span></figcaption>
+      <figcaption><b>pxinfra</b><span>Proxmox VE</span></figcaption>
       <ul>
         <li><b>titanium</b><span>NAS</span></li>
         <li><b>potassium</b><span>DNS</span></li>
@@ -220,9 +222,9 @@
     <div>
       <p>
         <em>titanium</em> runs <a href="https://www.truenas.com/">TrueNAS</a>. The disk controller is passed
-        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every night, Nextcloud makes an
-        encrypted, deduplicated backup here with BorgBackup, and a copy goes off-site to Amazon S3 Glacier Deep
-        Archive, versioned and write-protected.
+        through to it, so ZFS sees the disks directly, as two RAIDZ1 pools. Every day, Nextcloud makes an
+        encrypted, deduplicated backup here with BorgBackup. Every night, <em>chlorine</em> copies it off-site to
+        Amazon S3 Glacier Deep Archive, versioned and write-protected.
       </p>
       <p>
         Network-wide DNS: <a href="https://pi-hole.net/">Pi-hole</a> on <em>potassium</em>, with a twin on
@@ -236,8 +238,8 @@
       <p>
         <em>copper</em> hosts small services in Docker, such as
         <a href="https://github.com/sethcottle/littlelink">LittleLink</a> and
-        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks every host and
-        service, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
+        <a href="https://github.com/louislam/uptime-kuma">Uptime Kuma</a>. Uptime Kuma checks the main hosts and
+        services, sends alerts to my phone, and powers the live status above. The nightly off-site backup checks in
         with it, too.
       </p>
       <p><em>neon</em> runs <a href="https://www.plex.tv/">Plex</a> for our TVs.</p>
@@ -251,87 +253,127 @@
   </p>
   <p>Here’s the logical layout of the services:</p>
   <figure class="lab-map">
-  <svg class="lab-map-wide" viewBox="0 0 760 368" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+  <svg class="lab-map-wide" viewBox="0 0 760 488" role="img" aria-label="Diagram: the internet reaches only argon, the Traefik proxy in the DMZ. argon forwards to Nextcloud on chlorine, the apps and Uptime Kuma on copper, and, for devices at home only, Plex on neon. My devices and TVs also reach Plex on neon directly, and my devices open Home Assistant on gallium directly. chlorine keeps its files and daily backup on titanium over NFS and copies the backup to Amazon S3 Glacier Deep Archive every night. neon reads its media from titanium over SMB and keeps an outgoing link to the Plex relay for remote apps. gallium runs Home Assistant, platinum is for development and the AI ops agent. potassium and helium are the DNS pair, and dnscibasi updates the dynamic DNS.">
     <defs>
   <marker id="lmw-a" class="ah" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
   <marker id="lmw-ai" class="ah in" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
   <filter id="lmw-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
 </defs>
-    <g class="zone"><path class="zb" d="M162 62H290V154L278 166H150V74Z"></path><text class="zl" x="164" y="81">DMZ</text></g>
-    <g class="zone"><path class="zb" d="M332 24H500V240L488 252H320V36Z"></path><text class="zl" x="334" y="43">SERVERS</text></g>
-    <g class="zone"><path class="zb" d="M542 24H760V122L748 134H530V36Z"></path><text class="zl" x="544" y="43">STORAGE</text></g>
-    <g class="zone"><path class="zb" d="M162 276H500V354L488 366H150V288Z"></path><text class="zl" x="164" y="295">CORE</text></g>
+    <g class="zone"><path class="zb" d="M162 86H290V174L278 186H150V98Z"></path><text class="zl" x="164" y="105">DMZ</text></g>
+    <g class="zone"><path class="zb" d="M332 24H484V360L472 372H320V36Z"></path><text class="zl" x="334" y="43">SERVERS</text></g>
+    <g class="zone"><path class="zb" d="M560 148H760V236L748 248H548V160Z"></path><text class="zl" x="562" y="167">STORAGE</text></g>
+    <g class="zone"><path class="zb" d="M162 396H642V474L630 486H150V408Z"></path><text class="zl" x="164" y="415">CORE</text></g>
 
-    <g class="edge in"><path class="e" d="M120 122H162" marker-end="url(#lmw-ai)"></path><path class="pk" d="M120 122H162" pathLength="100"></path></g>
-    <g class="edge out"><path class="e" d="M278 122H299Q305 122 305 116V89Q305 83 311 83H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 122H299Q305 122 305 116V89Q305 83 311 83H332" pathLength="100"></path></g>
-    <g class="edge out"><path class="e" d="M278 122H299Q305 122 305 128V139Q305 145 311 145H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 122H299Q305 122 305 128V139Q305 145 311 145H332" pathLength="100"></path></g>
-    <g class="edge data"><path class="e" d="M488 83H542" marker-end="url(#lmw-a)"></path><path class="pk" d="M488 83H542" pathLength="100"></path></g>
-    <g class="edge backup"><path class="e" d="M645 108V182" marker-end="url(#lmw-a)"></path><path class="pk" d="M645 108V182" pathLength="100"></path></g>
-    <path class="pair" d="M302 329H348"></path>
-    <text class="el" x="515" y="75">NFS</text>
-    <text class="el end" x="636" y="160">nightly, off-site</text>
+    <g class="edge in"><path class="e" d="M120 145H162" marker-end="url(#lmw-ai)"></path><path class="pk" d="M120 145H162" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M278 145H299Q305 145 305 139V89Q305 83 311 83H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 145H299Q305 145 305 139V89Q305 83 311 83H332" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M278 145H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 145H332" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M278 145H299Q305 145 305 151V201Q305 207 311 207H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M278 145H299Q305 145 305 151V201Q305 207 311 207H332" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M120 208H194Q200 208 200 202V170" marker-end="url(#lmw-a)"></path><path class="pk" d="M120 208H194Q200 208 200 202V170" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M120 225H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M120 225H332" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M120 240H310Q316 240 316 246V263Q316 269 322 269H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M120 240H310Q316 240 316 246V263Q316 269 322 269H332" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M120 315H234Q240 315 240 309V231Q240 225 246 225H332" marker-end="url(#lmw-a)"></path><path class="pk" d="M120 315H234Q240 315 240 309V231Q240 225 246 225H332" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M472 95H510Q516 95 516 101V186Q516 192 522 192H560" marker-end="url(#lmw-a)"></path><path class="pk" d="M472 95H510Q516 95 516 101V186Q516 192 522 192H560" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M472 207H560" marker-end="url(#lmw-a)"></path><path class="pk" d="M472 207H560" pathLength="100"></path></g>
+    <g class="edge backup"><path class="e" d="M472 83H560" marker-end="url(#lmw-a)"></path><path class="pk" d="M472 83H560" pathLength="100"></path></g>
+    <g class="edge plex"><path class="e" d="M472 220H504Q510 220 510 226V291Q510 297 516 297H560" marker-end="url(#lmw-a)"></path><path class="pk" d="M472 220H504Q510 220 510 226V291Q510 297 516 297H560" pathLength="100"></path></g>
+    <path class="pair" d="M302 453H326"></path>
+    <text class="el start" x="208" y="198">home only</text>
+    <text class="el" x="516" y="76">nightly</text>
+    <text class="el start" x="522" y="150">NFS</text>
+    <text class="el" x="500" y="200">SMB</text>
 
-    <g class="node ext"><path class="nb" d="M7 97H120V140L113 147H0V104Z"></path><text class="n" x="60" y="119">Internet</text><text class="r" x="60" y="136">Cloudflare DNS</text>
+    <g class="node ext"><path class="nb" d="M7 120H120V163L113 170H0V127Z"></path><text class="n" x="60" y="142">Internet</text><text class="r" x="60" y="159">Cloudflare DNS</text>
 </g>
-    <g class="node dmz"><path class="halo" filter="url(#lmw-soft)" d="M169 97H278V140L271 147H162V104Z"></path><path class="nb" d="M169 97H278V140L271 147H162V104Z"></path><text class="n" x="220" y="119">argon</text><text class="r" x="220" y="136">Traefik</text>
+    <g class="node ext"><path class="nb" d="M7 200H120V243L113 250H0V207Z"></path><text class="n" x="60" y="222">My devices</text><text class="r" x="60" y="239">Trusted</text>
 </g>
-    <g class="node "><path class="nb" d="M339 58H488V101L481 108H332V65Z"></path><text class="n" x="410" y="80">chlorine</text><text class="r" x="410" y="97">Nextcloud</text>
+    <g class="node ext"><path class="nb" d="M7 290H120V333L113 340H0V297Z"></path><text class="n" x="60" y="312">TVs</text><text class="r" x="60" y="329">IoT</text>
 </g>
-    <g class="node "><path class="nb" d="M339 120H488V163L481 170H332V127Z"></path><text class="n" x="410" y="142">copper</text><text class="r" x="410" y="159">apps · Uptime Kuma</text>
+    <g class="node dmz"><path class="halo" filter="url(#lmw-soft)" d="M169 120H278V163L271 170H162V127Z"></path><path class="nb" d="M169 120H278V163L271 170H162V127Z"></path><text class="n" x="220" y="142">argon</text><text class="r" x="220" y="159">Traefik</text>
 </g>
-    <g class="node "><path class="nb" d="M339 182H488V225L481 232H332V189Z"></path><text class="n" x="410" y="204">neon</text><text class="r" x="410" y="221">Plex</text>
+    <g class="node "><path class="nb" d="M339 58H472V101L465 108H332V65Z"></path><text class="n" x="402" y="80">chlorine</text><text class="r" x="402" y="97">Nextcloud</text>
 </g>
-    <g class="node "><path class="nb" d="M549 58H748V101L741 108H542V65Z"></path><text class="n" x="645" y="80">titanium</text><text class="r" x="645" y="97">TrueNAS · ZFS</text>
+    <g class="node "><path class="nb" d="M339 120H472V163L465 170H332V127Z"></path><text class="n" x="402" y="142">copper</text><text class="r" x="402" y="159">apps · Uptime Kuma</text>
 </g>
-    <g class="node ext"><path class="nb" d="M549 182H748V225L741 232H542V189Z"></path><text class="n" x="645" y="204">Amazon S3</text><text class="r" x="645" y="221">Glacier Deep Archive</text>
+    <g class="node "><path class="nb" d="M339 182H472V225L465 232H332V189Z"></path><text class="n" x="402" y="204">neon</text><text class="r" x="402" y="221">Plex</text>
 </g>
-    <g class="node "><path class="nb" d="M169 304H302V347L295 354H162V311Z"></path><text class="n" x="232" y="326">potassium</text><text class="r" x="232" y="343">Pi-hole · Unbound</text>
+    <g class="node "><path class="nb" d="M339 244H472V287L465 294H332V251Z"></path><text class="n" x="402" y="266">gallium</text><text class="r" x="402" y="283">Home Assistant</text>
 </g>
-    <g class="node "><path class="nb" d="M355 304H488V347L481 354H348V311Z"></path><text class="n" x="418" y="326">helium</text><text class="r" x="418" y="343">Pi-hole · Unbound</text>
+    <g class="node "><path class="nb" d="M339 306H472V349L465 356H332V313Z"></path><text class="n" x="402" y="328">platinum</text><text class="r" x="402" y="345">dev · AI ops agent</text>
+</g>
+    <g class="node ext"><path class="nb" d="M567 58H748V101L741 108H560V65Z"></path><text class="n" x="654" y="80">Amazon S3</text><text class="r" x="654" y="97">Glacier Deep Archive</text>
+</g>
+    <g class="node "><path class="nb" d="M567 182H748V225L741 232H560V189Z"></path><text class="n" x="654" y="204">titanium</text><text class="r" x="654" y="221">TrueNAS · ZFS</text>
+</g>
+    <g class="node ext"><path class="nb" d="M567 272H748V315L741 322H560V279Z"></path><text class="n" x="654" y="294">Plex relay</text><text class="r" x="654" y="311">remote Plex apps</text>
+</g>
+    <g class="node "><path class="nb" d="M169 428H302V471L295 478H162V435Z"></path><text class="n" x="232" y="450">potassium</text><text class="r" x="232" y="467">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M333 428H466V471L459 478H326V435Z"></path><text class="n" x="396" y="450">helium</text><text class="r" x="396" y="467">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M497 428H630V471L623 478H490V435Z"></path><text class="n" x="560" y="450">dnscibasi</text><text class="r" x="560" y="467">dynamic DNS</text>
 </g>
   </svg>
 
-  <svg class="lab-map-tall" viewBox="0 0 320 572" role="img" aria-label="Diagram: requests from the internet reach argon in the DMZ, which forwards them to chlorine and copper in the Servers zone. Nextcloud on chlorine keeps its data on titanium in the Storage zone, and a copy goes off-site every night. potassium and helium in the Core zone are the DNS pair.">
+  <svg class="lab-map-tall" viewBox="0 0 320 852" role="img" aria-label="Diagram: the internet reaches only argon, the Traefik proxy in the DMZ. argon forwards to Nextcloud on chlorine, the apps and Uptime Kuma on copper, and, for devices at home only, Plex on neon. My devices and TVs also reach Plex on neon directly, and my devices open Home Assistant on gallium directly. chlorine keeps its files and daily backup on titanium over NFS and copies the backup to Amazon S3 Glacier Deep Archive every night. neon reads its media from titanium over SMB and keeps an outgoing link to the Plex relay for remote apps. gallium runs Home Assistant, platinum is for development and the AI ops agent. potassium and helium are the DNS pair, and dnscibasi updates the dynamic DNS.">
     <defs>
   <marker id="lmt-a" class="ah" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
   <marker id="lmt-ai" class="ah in" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L7 4L1 7"></path></marker>
   <filter id="lmt-soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
 </defs>
-    <g class="zone"><path class="zb" d="M52 68H280V156L268 168H40V80Z"></path><text class="zl" x="54" y="87">DMZ</text></g>
-    <g class="zone"><path class="zb" d="M12 196H320V346L308 358H0V208Z"></path><text class="zl" x="14" y="215">SERVERS</text></g>
-    <g class="zone"><path class="zb" d="M12 386H164V466L152 478H0V398Z"></path><text class="zl" x="14" y="405">STORAGE</text></g>
-    <g class="zone"><path class="zb" d="M192 386H320V540L308 552H180V398Z"></path><text class="zl" x="194" y="405">CORE</text></g>
+    <g class="zone"><path class="zb" d="M72 92H260V176L248 188H60V104Z"></path><text class="zl" x="74" y="111">DMZ</text></g>
+    <g class="zone"><path class="zb" d="M12 214H300V426L288 438H0V226Z"></path><text class="zl" x="14" y="233">SERVERS</text></g>
+    <g class="zone"><path class="zb" d="M72 478H260V564L248 576H60V490Z"></path><text class="zl" x="74" y="497">STORAGE</text></g>
+    <g class="zone"><path class="zb" d="M12 690H300V838L288 850H0V702Z"></path><text class="zl" x="14" y="709">CORE</text></g>
 
-    <g class="edge in"><path class="e" d="M160 50V97" marker-end="url(#lmt-ai)"></path><path class="pk" d="M160 50V97" pathLength="100"></path></g>
-    <g class="edge out"><path class="e" d="M160 147V176Q160 182 154 182H88Q82 182 82 188V228" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 147V176Q160 182 154 182H88Q82 182 82 188V228" pathLength="100"></path></g>
-    <g class="edge out"><path class="e" d="M160 147V176Q160 182 166 182H232Q238 182 238 188V228" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 147V176Q160 182 166 182H232Q238 182 238 188V228" pathLength="100"></path></g>
-    <g class="edge data"><path class="e" d="M82 278V414" marker-end="url(#lmt-a)"></path><path class="pk" d="M82 278V414" pathLength="100"></path></g>
-    <g class="edge backup"><path class="e" d="M82 464V520" marker-end="url(#lmt-a)"></path><path class="pk" d="M82 464V520" pathLength="100"></path></g>
-    <path class="pair" d="M250 464V486"></path>
-    <text class="el start" x="90" y="376">NFS</text>
-    <text class="el start" x="90" y="503">nightly</text>
+    <g class="edge in"><path class="e" d="M50 50V143Q50 149 56 149H90" marker-end="url(#lmt-ai)"></path><path class="pk" d="M50 50V143Q50 149 56 149H90" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M160 174V267Q160 273 154 273H144" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 174V267Q160 273 154 273H144" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M160 174V329Q160 335 154 335H144" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 174V329Q160 335 154 335H144" pathLength="100"></path></g>
+    <g class="edge out"><path class="e" d="M160 174V391Q160 397 166 397H176" marker-end="url(#lmt-a)"></path><path class="pk" d="M160 174V391Q160 397 166 397H176" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M140 50V124" marker-end="url(#lmt-a)"></path><path class="pk" d="M140 50V124" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M196 50V58Q196 64 202 64H244Q250 64 250 70V248" marker-end="url(#lmt-a)"></path><path class="pk" d="M196 50V58Q196 64 202 64H244Q250 64 250 70V248" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M176 50V74Q176 80 182 80H306Q312 80 312 86V391Q312 397 306 397H296" marker-end="url(#lmt-a)"></path><path class="pk" d="M176 50V74Q176 80 182 80H306Q312 80 312 86V391Q312 397 306 397H296" pathLength="100"></path></g>
+    <g class="edge home"><path class="e" d="M270 50V64Q270 70 276 70H306Q312 70 312 76V391Q312 397 306 397H296" marker-end="url(#lmt-a)"></path><path class="pk" d="M270 50V64Q270 70 276 70H306Q312 70 312 76V391Q312 397 306 397H296" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M134 360V510" marker-end="url(#lmt-a)"></path><path class="pk" d="M134 360V510" pathLength="100"></path></g>
+    <g class="edge data"><path class="e" d="M210 422V510" marker-end="url(#lmt-a)"></path><path class="pk" d="M210 422V510" pathLength="100"></path></g>
+    <g class="edge backup"><path class="e" d="M30 360V608" marker-end="url(#lmt-a)"></path><path class="pk" d="M30 360V608" pathLength="100"></path></g>
+    <g class="edge plex"><path class="e" d="M280 422V608" marker-end="url(#lmt-a)"></path><path class="pk" d="M280 422V608" pathLength="100"></path></g>
+    <path class="pair" d="M144 747H160"></path>
+    <text class="el end" x="134" y="84">home only</text>
+    <text class="el start" x="140" y="462">NFS</text>
+    <text class="el start" x="216" y="462">SMB</text>
+    <text class="el start" x="36" y="594">nightly</text>
 
-    <g class="node ext"><path class="nb" d="M87 0H240V43L233 50H80V7Z"></path><text class="n" x="160" y="22">Internet</text><text class="r" x="160" y="39">Cloudflare DNS</text>
+    <g class="node ext"><path class="nb" d="M7 0H100V43L93 50H0V7Z"></path><text class="n" x="50" y="22">Internet</text><text class="r" x="50" y="39">Cloudflare DNS</text>
 </g>
-    <g class="node dmz"><path class="halo" filter="url(#lmt-soft)" d="M97 97H230V140L223 147H90V104Z"></path><path class="nb" d="M97 97H230V140L223 147H90V104Z"></path><text class="n" x="160" y="119">argon</text><text class="r" x="160" y="136">Traefik</text>
+    <g class="node ext"><path class="nb" d="M117 0H210V43L203 50H110V7Z"></path><text class="n" x="160" y="22">My devices</text><text class="r" x="160" y="39">Trusted</text>
 </g>
-    <g class="node "><path class="nb" d="M19 228H152V271L145 278H12V235Z"></path><text class="n" x="82" y="250">chlorine</text><text class="r" x="82" y="267">Nextcloud</text>
+    <g class="node ext"><path class="nb" d="M227 0H320V43L313 50H220V7Z"></path><text class="n" x="270" y="22">TVs</text><text class="r" x="270" y="39">IoT</text>
 </g>
-    <g class="node "><path class="nb" d="M175 228H308V271L301 278H168V235Z"></path><text class="n" x="238" y="250">copper</text><text class="r" x="238" y="267">apps · Uptime Kuma</text>
+    <g class="node dmz"><path class="halo" filter="url(#lmt-soft)" d="M97 124H230V167L223 174H90V131Z"></path><path class="nb" d="M97 124H230V167L223 174H90V131Z"></path><text class="n" x="160" y="146">argon</text><text class="r" x="160" y="163">Traefik</text>
 </g>
-    <g class="node "><path class="nb" d="M175 292H308V335L301 342H168V299Z"></path><text class="n" x="238" y="314">neon</text><text class="r" x="238" y="331">Plex</text>
+    <g class="node "><path class="nb" d="M23 248H144V291L137 298H16V255Z"></path><text class="n" x="80" y="270">copper</text><text class="r" x="80" y="287">apps · Uptime Kuma</text>
 </g>
-    <g class="node "><path class="nb" d="M19 414H152V457L145 464H12V421Z"></path><text class="n" x="82" y="436">titanium</text><text class="r" x="82" y="453">TrueNAS · ZFS</text>
+    <g class="node "><path class="nb" d="M23 310H144V353L137 360H16V317Z"></path><text class="n" x="80" y="332">chlorine</text><text class="r" x="80" y="349">Nextcloud</text>
 </g>
-    <g class="node ext"><path class="nb" d="M19 520H152V563L145 570H12V527Z"></path><text class="n" x="82" y="542">Amazon S3</text><text class="r" x="82" y="559">Glacier Deep Archive</text>
+    <g class="node "><path class="nb" d="M183 248H296V291L289 298H176V255Z"></path><text class="n" x="236" y="270">gallium</text><text class="r" x="236" y="287">Home Assistant</text>
 </g>
-    <g class="node "><path class="nb" d="M199 414H308V457L301 464H192V421Z"></path><text class="n" x="250" y="436">potassium</text><text class="r" x="250" y="453">Pi-hole · Unbound</text>
+    <g class="node "><path class="nb" d="M183 310H296V353L289 360H176V317Z"></path><text class="n" x="236" y="332">platinum</text><text class="r" x="236" y="349">dev · AI ops agent</text>
 </g>
-    <g class="node "><path class="nb" d="M199 486H308V529L301 536H192V493Z"></path><text class="n" x="250" y="508">helium</text><text class="r" x="250" y="525">Pi-hole · Unbound</text>
+    <g class="node "><path class="nb" d="M183 372H296V415L289 422H176V379Z"></path><text class="n" x="236" y="394">neon</text><text class="r" x="236" y="411">Plex</text>
+</g>
+    <g class="node "><path class="nb" d="M79 510H248V553L241 560H72V517Z"></path><text class="n" x="160" y="532">titanium</text><text class="r" x="160" y="549">TrueNAS · ZFS</text>
+</g>
+    <g class="node ext"><path class="nb" d="M7 608H140V651L133 658H0V615Z"></path><text class="n" x="70" y="630">Amazon S3</text><text class="r" x="70" y="647">Glacier Deep Archive</text>
+</g>
+    <g class="node ext"><path class="nb" d="M167 608H300V651L293 658H160V615Z"></path><text class="n" x="230" y="630">Plex relay</text><text class="r" x="230" y="647">remote Plex apps</text>
+</g>
+    <g class="node "><path class="nb" d="M23 722H144V765L137 772H16V729Z"></path><text class="n" x="80" y="744">potassium</text><text class="r" x="80" y="761">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M167 722H288V765L281 772H160V729Z"></path><text class="n" x="224" y="744">helium</text><text class="r" x="224" y="761">Pi-hole · Unbound</text>
+</g>
+    <g class="node "><path class="nb" d="M23 784H144V827L137 834H16V791Z"></path><text class="n" x="80" y="806">dnscibasi</text><text class="r" x="80" y="823">dynamic DNS</text>
 </g>
   </svg>
-
-  <figcaption>Each dashed box is a firewall zone. Arrows show where requests and data go. The two DNS resolvers in Core back each other up.</figcaption>
 </figure>
 
 
